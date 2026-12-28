@@ -7,6 +7,9 @@
 import Blog from './Blog'
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
+import { expect } from 'vitest'
+
+let addNewLike
 
 beforeEach(() => {
     const blog = {
@@ -19,7 +22,9 @@ beforeEach(() => {
         }
     }
 
-    render(<Blog blog={blog} user={{ name: 'tester' }}/>)
+    addNewLike = vi.fn()
+
+    render(<Blog blog={blog} user={{ name: 'tester' }} handleLiked={addNewLike}/>)
 })
 
 describe('<Blog />', () => {
@@ -54,5 +59,15 @@ describe('<Blog />', () => {
         expect(url[0]).toBeVisible()
         expect(likes[0]).toBeVisible()
         
+    })
+
+    test('like btn clicked twice', async () => {
+        const likeBtn = screen.getByText(/like/)
+        const user = userEvent.setup()
+
+        await user.click(likeBtn)
+        await user.click(likeBtn)
+
+        expect(addNewLike.mock.calls).toHaveLength(2)
     })
 })
