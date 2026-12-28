@@ -6,6 +6,7 @@
 
 import Blog from './Blog'
 import { render, screen } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
 
 beforeEach(() => {
     const blog = {
@@ -35,5 +36,23 @@ describe('<Blog />', () => {
         const likes = screen.getAllByText(/90/)
         expect(likes[0]).not.toBeVisible()
 
+    })
+
+    test('when button is clicked, url and likes are shown', async () => {
+        const user = userEvent.setup()
+
+        const likes = screen.getAllByText(/90/)
+        const url = screen.getAllByText(/test.com/)
+        
+        expect(url[0]).not.toBeVisible()
+        expect(likes[0]).not.toBeVisible()
+        
+        const button = screen.getByText(/show/)
+        screen.debug(button)
+        await user.click(button)
+        
+        expect(url[0]).toBeVisible()
+        expect(likes[0]).toBeVisible()
+        
     })
 })
